@@ -36,9 +36,11 @@ public class MigrationService {
         DJANGO_ENDPOINTS.put("FATTURE", "/fatture/");
         DJANGO_ENDPOINTS.put("UTENZE", "/utenze/");
         DJANGO_ENDPOINTS.put("LETTURE", "/letture/");
+        DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggio/");
     }
 
-    private final String phpUrl;
+    private final String phpDatiUrl;
+    private final String phpConteggioUrl;
     private final String djangoBaseUrl;
     private final int batchSize;
 
@@ -68,7 +70,8 @@ public class MigrationService {
             }
         } catch (IOException ignored) {
         }
-        this.phpUrl = props.getProperty("php.url", "https://aquabear.altervista.org/Remote/API.php");
+        this.phpDatiUrl = props.getProperty("php.dati.url", "https://aquabear.altervista.org/Remote/APIDati.php");
+        this.phpConteggioUrl = props.getProperty("php.conteggio.url", "https://aquabear.altervista.org/Remote/APIConteggio.php");
         this.djangoBaseUrl = props.getProperty("django.base.url", "http://localhost:8000/api");
         this.batchSize = Integer.parseInt(props.getProperty("batch.size", "400"));
 
@@ -166,9 +169,9 @@ public class MigrationService {
     }
 
     private String fetchFromPhp(String tabella, int offset, int tuple) throws IOException {
-        HttpUrl parsed = HttpUrl.parse(phpUrl);
+        HttpUrl parsed = HttpUrl.parse(phpDatiUrl);
         if (parsed == null) {
-            throw new IOException("URL PHP non valido: " + phpUrl);
+            throw new IOException("URL PHP non valido: " + phpDatiUrl);
         }
 
         HttpUrl url = parsed.newBuilder()
@@ -201,7 +204,7 @@ public class MigrationService {
 
         try (Response response = client.newCall(reqBuilder.build()).execute()) {
             return response.isSuccessful();
-        }
+        } //deve prendere numero righe presenti in django per passarlo a PHP
     }
 
     private int countJsonObjects(String json) throws IOException {
@@ -212,5 +215,65 @@ public class MigrationService {
         return element.getAsJsonArray().size();
     }
 
+    //FUNZIONI PER GESTIRE JSON HANDSHAKE
+    //Prende da PHP json con dati su numero righe totali e lo ritorna come stringa
+    private int[] prendiRigheTotali() throws IOException {
+        HttpUrl url = HttpUrl.parse(phpConteggioUrl);
+        if (url == null) {
+            throw new IOException("URL PHP non valido: " + phpConteggioUrl);
+        }
+
+        Request request = new Request.Builder()
+                .url(url)
+                .header("User-Agent", "Mozilla/5.0")
+                .get()
+                .build();
+
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IOException("Altervista PHP ha risposto con errore HTTP: " + response.code());
+            }
+            String risposta = response.body().string();
+            int[] numeroRighe = new Gson().fromJson(risposta, int[].class);
+            return numeroRighe;
+        }
+    }
+
+    //Prende da Django json con dati su numero righe caricate e lo ritorna come stringa
+    private int[] prendiRigheCaricate() throws IOException {
+        String url = djangoBaseUrl + DJANGO_ENDPOINTS.get("CONTEGGIO");
+
+        Request.Builder reqBuilder = new Request.Builder()
+                .url(url)
+                .get();
+
+        try (Response response = client.newCall(reqBuilder.build()).execute()) {
+            if (!response.isSuccessful() || response.body() == null) {
+                throw new IOException("Django ha risposto con errore: " + response.code());
+            }
+            String risposta = response.body().string();
+            // parte da sistemare: json non ha solo numeri ma anche nomi dei campi
+            int[] numeroCaricate = new Gson().fromJson(risposta, int[].class);
+            return numeroCaricate;
+        }
+    }
+
+    //Prende dai metodi precedenti le stringhe con valori, le mette insieme e le manda come json a interfaccia
+    private JsonObject prendiDatiRighe() throws IOException {
+        int[] righeCaricate = prendiRigheCaricate();
+        int[] righeTotali = prendiRigheTotali();
+
+        JsonObject json = new JsonObject();
+        json.addProperty("clienti_caricati", righeCaricate[0]);
+        json.addProperty("clienti_totali", righeTotali[0]);
+        json.addProperty("fatture_caricate", righeCaricate[1]);
+        json.addProperty("fatture_totali", righeTotali[1]);
+        json.addProperty("utenze_caricate", righeCaricate[2]);
+        json.addProperty("utenze_totali", righeTotali[2]);
+        json.addProperty("letture_caricate", righeCaricate[3]);
+        json.addProperty("letture_totali", righeTotali[3]);
+        
+        return json;
+    }
 
 }
