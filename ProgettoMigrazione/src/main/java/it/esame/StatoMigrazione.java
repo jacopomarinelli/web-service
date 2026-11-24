@@ -1,0 +1,168 @@
+package it.esame;
+
+import com.google.gson.JsonObject;
+
+public class StatoMigrazione {
+
+    // caricati
+    private int clientiCaricati;
+    private int fattureCaricate;
+    private int utenzeCaricate;
+    private int lettureCaricate;
+
+    // totali
+    private int clientiTotali;
+    private int fattureTotali;
+    private int utenzeTotali;
+    private int lettureTotali;
+
+    // completati?
+    private boolean clientiCompletato;
+    private boolean fattureCompletato;
+    private boolean utenzeCompletato;
+    private boolean lettureCompletato;
+
+    public StatoMigrazione(){
+        
+        this.clientiCaricati=0;
+        this.clientiTotali=0;
+        this.clientiCompletato=false;
+        
+        this.fattureCaricate=0;
+        this.fattureTotali=0;
+        this.fattureCompletato=false;
+        
+        this.utenzeCaricate=0;
+        this.utenzeTotali=0;
+        this.utenzeCompletato=false;
+
+        this.lettureCaricate=0;
+        this.lettureTotali=0;
+        this.lettureCompletato=false;
+
+    }
+
+    
+
+    public boolean isClientiCompletato() {
+        return clientiCompletato;
+    }
+
+    public void setClientiCompletato(boolean clientiCompletato) {
+        this.clientiCompletato = clientiCompletato;
+    }
+
+    public boolean isFattureCompletato() {
+        return fattureCompletato;
+    }
+
+    public void setFattureCompletato(boolean fattureCompletato) {
+        this.fattureCompletato = fattureCompletato;
+    }
+
+    public boolean isUtenzeCompletato() {
+        return utenzeCompletato;
+    }
+
+    public void setUtenzeCompletato(boolean utenzeCompletato) {
+        this.utenzeCompletato = utenzeCompletato;
+    }
+
+    public boolean isLettureCompletato() {
+        return lettureCompletato;
+    }
+
+    public void setLettureCompletato(boolean lettureCompletato) {
+        this.lettureCompletato = lettureCompletato;
+    }
+
+    public int getLettureTotali() {
+        return lettureTotali;
+    }
+
+    public void setLettureTotali(int lettureTotali) {
+        this.lettureTotali = lettureTotali;
+    }
+
+    public int getUtenzeTotali() {
+        return utenzeTotali;
+    }
+
+    public void setUtenzeTotali(int utenzeTotali) {
+        this.utenzeTotali = utenzeTotali;
+    }
+
+    public int getFattureTotali() {
+        return fattureTotali;
+    }
+
+    public void setFattureTotali(int fattureTotali) {
+        this.fattureTotali = fattureTotali;
+    }
+
+    public int getClientiTotali() {
+        return clientiTotali;
+    }
+
+    public void setClientiTotali(int clientiTotali) {
+        this.clientiTotali = clientiTotali;
+    }
+
+    public int getLettureCaricate() {
+        return lettureCaricate;
+    }
+
+    public void setLettureCaricate(int lettureCaricate) {
+        this.lettureCaricate = lettureCaricate;
+    }
+
+    public int getUtenzeCaricate() {
+        return utenzeCaricate;
+    }
+
+    public void setUtenzeCaricate(int utenzeCaricate) {
+        this.utenzeCaricate = utenzeCaricate;
+    }
+
+    public int getFattureCaricate() {
+        return fattureCaricate;
+    }
+
+    public void setFattureCaricate(int fattureCaricate) {
+        this.fattureCaricate = fattureCaricate;
+    }
+
+    public int getClientiCaricati() {
+        return clientiCaricati;
+    }
+
+    public void setClientiCaricati(int clientiCaricati) {
+        this.clientiCaricati = clientiCaricati;
+    }
+
+    public JsonObject ritornaStato() { //json complesso con campi annodati
+        JsonObject json = new JsonObject();
+
+        json.addProperty("clienti_caricati", clientiCaricati);
+        json.addProperty("clienti_totali", clientiTotali);
+
+        json.addProperty("fatture_caricate", fattureCaricate);
+        json.addProperty("fatture_totali", fattureTotali);
+
+        json.addProperty("utenze_caricate", utenzeCaricate);
+        json.addProperty("utenze_totali", utenzeTotali);
+        
+        json.addProperty("letture_caricate", lettureCaricate);
+        json.addProperty("letture_totali", lettureTotali);
+        
+        return json;
+    }
+
+    public void settaTotali(int[] valori) {
+        clientiTotali = valori[0];
+        fattureTotali = valori[1];
+        utenzeTotali = valori[2];
+        lettureTotali = valori[3];
+    }
+
+}

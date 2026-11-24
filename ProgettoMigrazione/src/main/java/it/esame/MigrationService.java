@@ -1,17 +1,5 @@
 package it.esame;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import okhttp3.HttpUrl;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.RequestBody;
-import okhttp3.Response;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
@@ -26,6 +14,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import okhttp3.HttpUrl;
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
 public class MigrationService {
 
     private static final List<String> ORDINE_TABELLE = Arrays.asList("CLIENTI", "FATTURE", "UTENZE", "LETTURE");
@@ -38,6 +39,8 @@ public class MigrationService {
         DJANGO_ENDPOINTS.put("LETTURE", "/letture/");
         DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggio/");
     }
+
+    private static StatoMigrazione statoMigrazione = new StatoMigrazione();
 
     private final String phpDatiUrl;
     private final String phpConteggioUrl;
@@ -203,6 +206,7 @@ public class MigrationService {
                 .post(body);
 
         try (Response response = client.newCall(reqBuilder.build()).execute()) {
+            
             return response.isSuccessful();
         } //deve prendere numero righe presenti in django per passarlo a PHP
     }
@@ -235,6 +239,9 @@ public class MigrationService {
             }
             String risposta = response.body().string();
             int[] numeroRighe = new Gson().fromJson(risposta, int[].class);
+
+            statoMigrazione.settaTotali(numeroRighe);
+            
             return numeroRighe;
         }
     }
@@ -251,9 +258,14 @@ public class MigrationService {
             if (!response.isSuccessful() || response.body() == null) {
                 throw new IOException("Django ha risposto con errore: " + response.code());
             }
-            String risposta = response.body().string();
-            // parte da sistemare: json non ha solo numeri ma anche nomi dei campi
-            int[] numeroCaricate = new Gson().fromJson(risposta, int[].class);
+            JsonObject risposta = JsonParser.parseString(response.body().string()).getAsJsonObject();
+
+            int[] numeroCaricate = new int[4];
+
+            numeroCaricate[0] = risposta.get("righe_in_clienti").getAsInt();
+            numeroCaricate[1] = risposta.get("righe_in_fatture").getAsInt();
+            numeroCaricate[2] = risposta.get("righe_in_utenze").getAsInt();
+            numeroCaricate[3] = risposta.get("righe_in_letture").getAsInt();
             return numeroCaricate;
         }
     }
@@ -266,14 +278,21 @@ public class MigrationService {
         JsonObject json = new JsonObject();
         json.addProperty("clienti_caricati", righeCaricate[0]);
         json.addProperty("clienti_totali", righeTotali[0]);
+
         json.addProperty("fatture_caricate", righeCaricate[1]);
         json.addProperty("fatture_totali", righeTotali[1]);
+
         json.addProperty("utenze_caricate", righeCaricate[2]);
         json.addProperty("utenze_totali", righeTotali[2]);
+        
         json.addProperty("letture_caricate", righeCaricate[3]);
         json.addProperty("letture_totali", righeTotali[3]);
         
         return json;
+    }
+    
+    public JsonObject ritornaStatoMigrazione() {
+        return statoMigrazione.ritornaStato();
     }
 
 }

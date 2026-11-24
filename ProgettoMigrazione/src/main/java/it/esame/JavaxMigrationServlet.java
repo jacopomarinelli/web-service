@@ -22,7 +22,7 @@ public class JavaxMigrationServlet extends HttpServlet {
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
         resp.setStatus(HttpServletResponse.SC_OK);
-        resp.getWriter().write(service.getStatoJson());
+        resp.getWriter().write(service.ritornaStatoMigrazione());
     }
 
     @Override

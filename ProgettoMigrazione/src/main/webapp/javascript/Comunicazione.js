@@ -1,0 +1,7 @@
+function inviaJH(){
+
+}
+
+function avvia(){
+    
+}

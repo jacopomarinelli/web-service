@@ -97,6 +97,10 @@ const TOTALI_TABELLE = {
         return caso;
     }
 
+
+
+
+    
     function jsonHandshakeHandler(messaggio){
         let caso = decisoreStato(messaggio);
         if(caso=="VUOTO") {
