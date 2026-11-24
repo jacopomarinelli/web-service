@@ -142,6 +142,7 @@ public class StatoMigrazione {
 
     public JsonObject ritornaStato() { //json complesso con campi annodati
         JsonObject json = new JsonObject();
+        json.addProperty("tipo", "completo");
 
         json.addProperty("clienti_caricati", clientiCaricati);
         json.addProperty("clienti_totali", clientiTotali);
@@ -155,6 +156,32 @@ public class StatoMigrazione {
         json.addProperty("letture_caricate", lettureCaricate);
         json.addProperty("letture_totali", lettureTotali);
         
+        return json;
+    }
+
+    public JsonObject ritornaStatoLeggero(String tabella){
+        String valore = tabella.toUpperCase();
+
+        JsonObject json = new JsonObject();
+        json.addProperty("tipo", "leggero");
+        json.addProperty("tabella", valore);
+        switch(valore){
+            case "CLIENTI":
+                json.addProperty("tuple", clientiCaricati);
+                break;
+            case "LETTURE":
+                json.addProperty("tuple", lettureCaricate);
+                break;
+            case "UTENZE":
+                json.addProperty("tuple", utenzeCaricate);
+                break;
+            case "FATTURE":
+                json.addProperty("tuple", fattureCaricate);
+                break;
+            default:
+                json.addProperty("tuple", -1);
+                break;
+        }
         return json;
     }
 

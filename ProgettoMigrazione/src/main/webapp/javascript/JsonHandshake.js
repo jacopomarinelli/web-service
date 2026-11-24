@@ -1,6 +1,6 @@
 /**
  * jsonHandshake={
- *     tipo: "JASON-HANDSHAKE"
+ *     tipo: "JSON-HANDSHAKE"
  *     CLIENTI-TOTALI: 0
  *     FATTURE-TOTALI: 0
  *     UTENZE-TOTALI: 0

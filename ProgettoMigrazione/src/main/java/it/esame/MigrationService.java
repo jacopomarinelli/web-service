@@ -290,9 +290,18 @@ public class MigrationService {
         
         return json;
     }
-    
-    public JsonObject ritornaStatoMigrazione() {
-        return statoMigrazione.ritornaStato();
+
+    public String gestioneGET(String url){
+        switch(url) {
+            case "/servlet?tipo=completo":
+                return statoMigrazione.ritornaStato().toString();
+            case "/servlet?tipo=leggero":
+                return statoMigrazione.ritornaStatoLeggero(tabellaCorrente).toString();
+            default:
+                return null;
+        }
+
     }
+
 
 }
