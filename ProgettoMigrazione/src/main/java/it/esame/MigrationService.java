@@ -83,7 +83,8 @@ public class MigrationService {
         }
     }
 
-    public synchronized int avviaMigrazione(String rawTabella) {
+    // DA RIVEDERE
+    public synchronized int avviaMigrazione() {
         if ("IN_CORSO".equals(stato)) {
             return 409;
         }
@@ -119,6 +120,7 @@ public class MigrationService {
         return 202;
     }
 
+    // DA RIVEDERE
     private void eseguiCicloBatch(String tabella) {
         int offset = 0;
         try {
@@ -154,6 +156,7 @@ public class MigrationService {
         }
     }
 
+    // DA ELIMINARE
     public String getStatoJson() {
         JsonObject obj = new JsonObject();
         obj.addProperty("stato", stato);
@@ -171,6 +174,7 @@ public class MigrationService {
         return gson.toJson(obj);
     }
 
+    // SPOSTATO
     private String fetchFromPhp(String tabella, int offset, int tuple) throws IOException {
         HttpUrl parsed = HttpUrl.parse(phpDatiUrl);
         if (parsed == null) {
@@ -197,6 +201,7 @@ public class MigrationService {
         }
     }
 
+    // SPOSTATO
     private boolean sendToDjango(String tabella, String jsonPayload) throws IOException {
         String url = djangoBaseUrl + DJANGO_ENDPOINTS.get(tabella);
         RequestBody body = RequestBody.create(jsonPayload, MediaType.get("application/json; charset=utf-8"));
@@ -211,6 +216,7 @@ public class MigrationService {
         } //deve prendere numero righe presenti in django per passarlo a PHP
     }
 
+    // DA ELIMINARE
     private int countJsonObjects(String json) throws IOException {
         JsonElement element = JsonParser.parseString(json);
         if (!element.isJsonArray()) {
@@ -221,6 +227,7 @@ public class MigrationService {
 
     //FUNZIONI PER GESTIRE JSON HANDSHAKE
     //Prende da PHP json con dati su numero righe totali e lo ritorna come stringa
+    // SPOSTATO
     private int[] prendiRigheTotali() throws IOException {
         HttpUrl url = HttpUrl.parse(phpConteggioUrl);
         if (url == null) {
@@ -246,7 +253,8 @@ public class MigrationService {
         }
     }
 
-    //Prende da Django json con dati su numero righe caricate e lo ritorna come stringa
+    //Prende da Django json con dati su numero righe caricate e lo ritorna come array
+    // SPOSTATO
     private int[] prendiRigheCaricate() throws IOException {
         String url = djangoBaseUrl + DJANGO_ENDPOINTS.get("CONTEGGIO");
 
@@ -271,6 +279,7 @@ public class MigrationService {
     }
 
     //Prende dai metodi precedenti le stringhe con valori, le mette insieme e le manda come json a interfaccia
+    // DA ELIMINARE
     private JsonObject prendiDatiRighe() throws IOException {
         int[] righeCaricate = prendiRigheCaricate();
         int[] righeTotali = prendiRigheTotali();
@@ -291,6 +300,7 @@ public class MigrationService {
         return json;
     }
 
+    // DA TENERE
     public String gestioneGET(String url){
         switch(url) {
             case "/servlet?tipo=completo":

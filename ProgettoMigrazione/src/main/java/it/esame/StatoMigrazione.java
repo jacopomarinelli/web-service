@@ -22,22 +22,20 @@ public class StatoMigrazione {
     private boolean utenzeCompletato;
     private boolean lettureCompletato;
 
-    public StatoMigrazione(){
+    public StatoMigrazione(int[]totali){
+
+        settaTotali(totali);
         
         this.clientiCaricati=0;
-        this.clientiTotali=0;
         this.clientiCompletato=false;
         
         this.fattureCaricate=0;
-        this.fattureTotali=0;
         this.fattureCompletato=false;
         
         this.utenzeCaricate=0;
-        this.utenzeTotali=0;
         this.utenzeCompletato=false;
 
         this.lettureCaricate=0;
-        this.lettureTotali=0;
         this.lettureCompletato=false;
 
     }
@@ -140,7 +138,7 @@ public class StatoMigrazione {
         this.clientiCaricati = clientiCaricati;
     }
 
-    public JsonObject ritornaStato() { //json complesso con campi annodati
+    public JsonObject ritornaStato() { //json complesso con campi annidati
         JsonObject json = new JsonObject();
         json.addProperty("tipo", "completo");
 
@@ -185,11 +183,44 @@ public class StatoMigrazione {
         return json;
     }
 
-    public void settaTotali(int[] valori) {
+    private void settaTotali(int[] valori) {
         clientiTotali = valori[0];
         fattureTotali = valori[1];
         utenzeTotali = valori[2];
         lettureTotali = valori[3];
+    }
+
+    public void aggiornaStato(String tabella, int offset){
+        switch(tabella){
+            case "CLIENTI": clientiCaricati = offset;
+            break;
+            case "LETTURE": lettureCaricate = offset;
+            break;
+            case "UTENZE": utenzeCaricate = offset;
+            break;
+            case "FATTURE": fattureCaricate = offset;
+            break;
+        }
+    }
+
+    public int tabellaCaricati(String tabella) {
+        switch(tabella){
+            case "CLIENTI": return clientiCaricati;
+            case "LETTURE": return lettureCaricate;
+            case "UTENZE": return utenzeCaricate;
+            case "FATTURE": return fattureCaricate;
+            default: return -1;
+        }
+    }
+
+    public int tabellaTotale(String tabella){
+        switch(tabella){
+            case "CLIENTI": return clientiTotali;
+            case "LETTURE": return lettureTotali;
+            case "UTENZE": return utenzeTotali;
+            case "FATTURE": return fattureTotali;
+            default: return -1;
+        }
     }
 
 }

@@ -35,7 +35,7 @@ public class JakartaMigrationServlet extends HttpServlet {
         String tabella = req.getParameter("tabella");
         //if (tabella == null) tabella = req.getParameter("table");
 
-        int status = service.avviaMigrazione(tabella);
+        int status = service.avviaMigrazione();
         resp.setStatus(status);
         resp.getWriter().write(service.getStatoJson());
     }

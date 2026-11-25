@@ -1,6 +1,6 @@
+import { Comunicazione } from "./Comunicazione.js";
 
-
-
+const com = new Comunicazione();
 
 
 
