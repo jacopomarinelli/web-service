@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -75,13 +76,13 @@ WSGI_APPLICATION = 'web_service.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {  # connessione a DB locale
+    'default': {  # connessione al DB locale in Postgres
        'ENGINE': 'django.db.backends.postgresql',
-       'NAME': 'ProgettoWeb',
-       'USER': 'postgres',
-       'PASSWORD': '',
-       'HOST': 'localhost',
-       'PORT': '5432',
+       'NAME': os.getenv("DB_NAME", "migrazionedatiMarSal&Co"),
+       'USER': os.getenv("DB_USER", "postgres"),
+       'PASSWORD': os.getenv("DB_PASSWORD", "postgres"),
+       'HOST': os.getenv("DB_HOST", "localhost"),
+       'PORT': os.getenv("DB_PORT", "5432"),
     }
 }
 
