@@ -39,6 +39,9 @@ public class Service {
         DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggio/");
     }
 
+    // VARIABILI DELLA CLASSE
+    private String tabellaCorrente;
+
     // COSTRUTTORE
     public Service() throws IOException{
         this.props = generaProperties();
@@ -58,6 +61,7 @@ public class Service {
     public void avviaMigrazione() throws IOException{
         int offset = 0; 
         for(String tabella : ORDINE_TABELLE) {
+            this.tabellaCorrente = tabella;
             migrazione(offset, tabella);
             offset = 0;
         }
@@ -112,5 +116,18 @@ public class Service {
             .readTimeout(30, TimeUnit.SECONDS)
             .build();
         return client;
+    }
+
+    //METODI GESTIONE RICHIESTE
+    public String gestioneGET(String url){
+        switch(url) {
+            case "/servlet?tipo=completo":
+                return stato.ritornaStato().toString();
+            case "/servlet?tipo=leggero":
+                return stato.ritornaStatoLeggero(tabellaCorrente).toString();
+            default:
+                return null;
+        }
+
     }
 }

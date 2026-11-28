@@ -12,12 +12,8 @@ import javax.servlet.http.HttpServletResponse;
 public class JavaxMigrationServlet extends HttpServlet {
     private final Service service;
 
-    public JavaxMigrationServlet() throws ServletException {
-        try {
+    public JavaxMigrationServlet() throws ServletException, IOException {
             service = new Service();
-        } catch (IOException e) {
-            throw new ServletException("Impossibile inizializzare il servizio", e);
-        }
     }
 
     private void setCors(HttpServletResponse resp) {
@@ -39,19 +35,24 @@ public class JavaxMigrationServlet extends HttpServlet {
         return;
         }
         resp.setStatus(HttpServletResponse.SC_OK);
-        String risultato = service.gestioneGET(tipo);
-        resp.getWriter().write(risultato);
+        String risultato;
+        try {
+            risultato = service.gestioneGET(tipo);
+            resp.getWriter().write(risultato);
+        } catch (Exception e) {
+            resp.getWriter().write("Servlet irraggiungibile");
+        }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         setCors(resp);
         String comando = req.getReader().readLine();
-        if ("AVVIA".equals(comando)) {
-        service.avviaMigrazione();
-        resp.setStatus(HttpServletResponse.SC_OK);
+        if (comando.equals("AVVIA")) {
+            service.avviaMigrazione();
+            resp.setStatus(HttpServletResponse.SC_OK);
         } else {
-        resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
 
     }

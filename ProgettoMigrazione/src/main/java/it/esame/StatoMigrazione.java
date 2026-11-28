@@ -142,17 +142,17 @@ public class StatoMigrazione {
         JsonObject json = new JsonObject();
         json.addProperty("tipo", "completo");
 
-        json.addProperty("clienti_caricati", clientiCaricati);
-        json.addProperty("clienti_totali", clientiTotali);
+        json.addProperty("CLIENTI_CARICATI", clientiCaricati);
+        json.addProperty("CLIENTI_TOTALI", clientiTotali);
 
-        json.addProperty("fatture_caricate", fattureCaricate);
-        json.addProperty("fatture_totali", fattureTotali);
+        json.addProperty("FATTURE_CARICATE", fattureCaricate);
+        json.addProperty("FATTURE_TOTALI", fattureTotali);
 
-        json.addProperty("utenze_caricate", utenzeCaricate);
-        json.addProperty("utenze_totali", utenzeTotali);
+        json.addProperty("UTENZE_CARICATE", utenzeCaricate);
+        json.addProperty("UTENZE_TOTALI", utenzeTotali);
         
-        json.addProperty("letture_caricate", lettureCaricate);
-        json.addProperty("letture_totali", lettureTotali);
+        json.addProperty("LETTURE_CARICATE", lettureCaricate);
+        json.addProperty("LETTURE_TOTALI", lettureTotali);
         
         return json;
     }
