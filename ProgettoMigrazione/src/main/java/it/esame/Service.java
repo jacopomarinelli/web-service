@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -15,6 +17,9 @@ public class Service {
 
     // STATO DELLA MIGRAZIONE
     private StatoMigrazione stato;
+
+    //THREAD
+    private final ExecutorService executor;
 
     // CONNESSIONE
     private ComRemota remoto;
@@ -36,7 +41,7 @@ public class Service {
         DJANGO_ENDPOINTS.put("FATTURE", "/fatture/");
         DJANGO_ENDPOINTS.put("UTENZE", "/utenze/");
         DJANGO_ENDPOINTS.put("LETTURE", "/letture/");
-        DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggio/");
+        DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggi/");
     }
 
     // VARIABILI DELLA CLASSE
@@ -55,15 +60,30 @@ public class Service {
         this.remoto = new ComRemota(urlPHP, conteggioPHP, client);
         this.locale = new ComLocale(urlDjango, DJANGO_ENDPOINTS, client);
         this.stato = new StatoMigrazione(remoto.restituisciTotali());
+        this.executor = Executors.newSingleThreadExecutor();
+
     }
 
     // METODI MIGRATORI
-    public void avviaMigrazione() throws IOException{
-        int offset = 0; 
+    public void avviaMigrazione() {
+    executor.submit(() -> {
+        try {
+            eseguiMigrazione();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    });
+}
+
+    public void eseguiMigrazione() throws IOException{
         for(String tabella : ORDINE_TABELLE) {
             this.tabellaCorrente = tabella;
+            int offset = locale.tupleCaricate(tabella);
+            if (offset < 0) {
+            throw new IOException("Impossibile recuperare il numero di tuple: " + tabella);
+            }
+            stato.aggiornaStato(tabella, offset);
             migrazione(offset, tabella);
-            offset = 0;
         }
     }
 
@@ -91,7 +111,7 @@ public class Service {
                 }
             }
         } catch (IOException e) {
-            migrazioneInterrotta();
+            e.printStackTrace();
         }
     }
 
@@ -119,11 +139,11 @@ public class Service {
     }
 
     //METODI GESTIONE RICHIESTE
-    public String gestioneGET(String url){
-        switch(url) {
-            case "/servlet?tipo=completo":
+    public String gestioneGET(String tipo){
+        switch(tipo) {
+            case "completo":
                 return stato.ritornaStato().toString();
-            case "/servlet?tipo=leggero":
+            case "leggero":
                 return stato.ritornaStatoLeggero(tabellaCorrente).toString();
             default:
                 return null;
