@@ -1,5 +1,5 @@
 
-const URL_SERVLET = "http://localhost:8080/ProgettoMigrazione/migrate";
+const URL_SERVLET = "migrate";
 const INTERVALLO_POLLING = 1000; // ms
 const TABELLE = ["CLIENTI", "FATTURE", "UTENZE", "LETTURE"]; // ordine di migrazione
 
