@@ -50,7 +50,7 @@ public class Service {
         this.urlPHP = props.getProperty("php.dati.url", "https://aquabear.altervista.org/Remote/APIDati.php");
         this.conteggioPHP = props.getProperty("php.conteggio.url", "https://aquabear.altervista.org/Remote/APIConteggio.php");
         this.urlDjango = props.getProperty("django.base.url", "http://localhost:8000/api");
-        this.batchSize = Integer.parseInt(props.getProperty("batch.size", "400"));
+        this.batchSize = Integer.parseInt(props.getProperty("batch.size", "500"));
 
         this.remoto = new ComRemota(urlPHP, conteggioPHP, client);
         this.locale = new ComLocale(urlDjango, DJANGO_ENDPOINTS, client);
@@ -82,32 +82,32 @@ public class Service {
 
     private void migrazione(int offset, String tabella){
         try {
-                while (offset < stato.tabellaTotale(tabella)) { 
-                    String tuple = remoto.comunicazionePhp(tabella, offset, batchSize);
-                    boolean success = locale.comunicazioneDjango(tabella, tuple);
-                    if(success) {
-                        offset = locale.tupleCaricate(tabella);
-                        stato.aggiornaStato(tabella, offset);
-                    }
+            while (offset < stato.tabellaTotale(tabella)) { 
+                String tuple = remoto.comunicazionePhp(tabella, offset, batchSize);
+                boolean success = locale.comunicazioneDjango(tabella, tuple);
+                if(success) {
+                    offset = locale.tupleCaricate(tabella);
+                    stato.aggiornaStato(tabella, offset);
                 }
-            } catch (IOException e) {
-                migrazioneInterrotta();
             }
+        } catch (IOException e) {
+            migrazioneInterrotta();
+        }
     }
 
     // METODI DI SERVIZIO
     private Properties generaProperties() {
-    Properties props = new Properties();
-    try (InputStream is = getClass().getClassLoader()
-            .getResourceAsStream("config.properties")) {
-        if (is == null) {
-            throw new RuntimeException("File config.properties non trovato");
+        Properties props = new Properties();
+        try (InputStream is = getClass().getClassLoader()
+                .getResourceAsStream("config.properties")) {
+            if (is == null) {
+                throw new RuntimeException("File config.properties non trovato");
+            }
+            props.load(is);
+            return props;
+        } catch (IOException e) {
+            throw new RuntimeException("Errore nella lettura delle proprietà", e);
         }
-        props.load(is);
-        return props;
-    } catch (IOException e) {
-        throw new RuntimeException("Errore nella lettura delle proprietà", e);
-    }
     }
 
     private OkHttpClient generaClient() {
