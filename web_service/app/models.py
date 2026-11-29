@@ -10,11 +10,11 @@ codice_cliente_validator = RegexValidator(
 )
 codice_fiscale_validator = RegexValidator(
     regex=r'^[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]$',
-    message="Formato corretto: codice fiscale"
+    message="Formato corretto: codice fiscale (es: ABCDEF98A76B543C)"
 )
 numero_fattura_validator = RegexValidator(
     regex=r'^FT-\d{4}-\d{5}$',
-    message="Formato corretto: FT-anno-numero"
+    message="Formato corretto: FT-anno-numero (es: FT-2026-12345)"
 )
 stringa_data_validator = RegexValidator(
     regex=r'^(0[1-9]|[12]\d|3[01])/(0[1-9]|1[0-2])/\d{4}$',
@@ -29,9 +29,7 @@ codice_numerico_validator = RegexValidator(
 class Cliente(models.Model):
     codice = models.CharField(
         max_length=6,
-        unique=True,
         primary_key=True,
-        null=False,
         validators=[codice_cliente_validator]
     )
     codice_fiscale = models.CharField(
@@ -53,9 +51,7 @@ class Cliente(models.Model):
 class Fattura(models.Model):
     numero = models.CharField(
         max_length=13,
-        unique=True,
         primary_key=True,
-        null=False,
         validators=[numero_fattura_validator]
     )
     data = models.CharField(
@@ -79,9 +75,7 @@ class Fattura(models.Model):
 class Utenza(models.Model):
     codice = models.CharField(
         max_length=8,
-        unique=True,
         primary_key=True,
-        null=False,
         validators=[codice_numerico_validator]
     )
     cliente = models.ForeignKey(
@@ -104,7 +98,7 @@ class Utenza(models.Model):
     data_chiusura = models.CharField(
         max_length=10,
         blank=True,
-        null=True,
+        default='',
         validators = [stringa_data_validator]
     )
     
@@ -112,7 +106,6 @@ class Utenza(models.Model):
 class Lettura(models.Model):
     numero = models.CharField(
         max_length=8,
-        unique=True,
         validators=[codice_numerico_validator]
     )
     utenza = models.ForeignKey(
@@ -123,7 +116,8 @@ class Lettura(models.Model):
         Fattura,
         on_delete=models.PROTECT,
         null=True,
-        blank=True
+        blank=True,
+        default=None
     )
     data = models.CharField(
         max_length=10,

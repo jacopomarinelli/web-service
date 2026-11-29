@@ -10,6 +10,9 @@ from .models import Cliente, Fattura, Lettura, Utenza  #AGGIUNTO modelli
 
 def inserisci(request, serializer_class, model_class):
     try:
+        
+        pre_insert = model_class.objects.count()
+
         #Legge la lista JSON inviata dalla Servlet
         serializer = serializer_class(data=request.data, many=True)
 
@@ -24,9 +27,12 @@ def inserisci(request, serializer_class, model_class):
         istanze = [model_class(**dato) for dato in serializer.validated_data]
         model_class.objects.bulk_create(istanze, ignore_conflicts=True)
 
+        post_insert = model_class.objects.count()
+
         return Response({
-            'esito': 'ok',
-            'righe_in_tabella': model_class.objects.count()
+            'righe_ricevute': len(istanze),
+            'righe_nuove': post_insert - pre_insert,
+            'righe_in_tabella': post_insert
         }, status=201)
 
     except IntegrityError:
