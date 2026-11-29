@@ -1,5 +1,6 @@
 package it.esame;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,7 +29,7 @@ public class JakartaMigrationServlet extends HttpServlet {
         resp.setStatus(HttpServletResponse.SC_OK);
         String tipo = req.getParameter("tipo");
 
-        if (tipo == null || !tipo.equals("completo") || !tipo.equals("leggero")) {
+        if (!"completo".equals(tipo) && !"leggero".equals(tipo)) {
         resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         return;
         }

@@ -30,7 +30,7 @@ public class JavaxMigrationServlet extends HttpServlet {
         resp.setStatus(HttpServletResponse.SC_OK);
         String tipo = req.getParameter("tipo");
 
-        if (tipo == null || !tipo.equals("completo") || !tipo.equals("leggero")) {
+        if (!"completo".equals(tipo) && !"leggero".equals(tipo)) {
         resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         return;
         }
