@@ -52,8 +52,8 @@ public class Service {
         this.props = generaProperties();
         this.client = generaClient();
 
-        this.urlPHP = props.getProperty("php.dati.url", "https://aquabear.altervista.org/Remote/APIDati.php");
-        this.conteggioPHP = props.getProperty("php.conteggio.url", "https://aquabear.altervista.org/Remote/APIConteggio.php");
+        this.urlPHP = props.getProperty("php.dati.url", "http://aquabear.altervista.org/Remote/APIDati.php");
+        this.conteggioPHP = props.getProperty("php.conteggio.url", "http://aquabear.altervista.org/Remote/APIConteggio.php");
         this.urlDjango = props.getProperty("django.base.url", "http://localhost:8000/api");
         this.batchSize = Integer.parseInt(props.getProperty("batch.size", "500"));
 
