@@ -1,0 +1,271 @@
+/* =========================================
+   RESET E BASE (DevOps Dark Console)
+   ========================================= */
+:root {
+    --bg-pagina: #0f1318;
+    --bg-card: #161b22;
+    --bg-header-tabella: #1c222b;
+    --bordo-sottile: #2a323e;
+    
+    --testo-principale: #f0f4f8;
+    --testo-secondario: #8b949e;
+
+    /* Colori accesi con bagliore controllato */
+    --accento-ciano: #10b9d6;
+    --accento-ciano-hover: #22d3ee;
+    --glow-ciano: rgba(16, 185, 214, 0.28);
+
+    --accento-verde: #10b981;
+    --glow-verde: rgba(16, 185, 129, 0.25);
+
+    --accento-rosso: #ef4444;
+    --bg-errore: rgba(239, 68, 68, 0.14);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-pagina);
+    color: var(--testo-principale);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+/* =========================================
+   CONTENITORE PRINCIPALE
+   ========================================= */
+.scheda-migrazione {
+    width: 100%;
+    max-width: 920px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--bordo-sottile);
+    border-radius: 12px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+/* =========================================
+   INTESTAZIONE
+   ========================================= */
+.intestazione-principale {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--bordo-sottile);
+    background-color: var(--bg-card);
+}
+
+.intestazione-principale h1 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--testo-principale);
+}
+
+/* =========================================
+   GRIGLIA COLONNE (Intestazione e Corpo)
+   ========================================= */
+.intestazione-colonne,
+.corpo-scheda {
+    display: grid;
+    grid-template-columns: 1.1fr 2.2fr 1.2fr;
+    gap: 1.5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+.intestazione-colonne {
+    padding-top: 0.95rem;
+    padding-bottom: 0.95rem;
+    background-color: var(--bg-header-tabella);
+    border-bottom: 1px solid var(--bordo-sottile);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--testo-secondario);
+}
+
+.corpo-scheda {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    align-items: stretch;
+}
+
+/* =========================================
+   COLONNA 1: NOMI TABELLE
+   ========================================= */
+.col-tabelle {
+    display: flex;
+    flex-direction: column;
+}
+
+.riga-tabella {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    font-size: 1rem;
+    border-bottom: 1px solid var(--bordo-sottile);
+}
+
+.riga-tabella:last-child {
+    border-bottom: none;
+}
+
+/* =========================================
+   COLONNA 2: BARRE DI PROGRESSO
+   ========================================= */
+.col-stato {
+    display: flex;
+    flex-direction: column;
+}
+
+.riga-progresso {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid var(--bordo-sottile);
+}
+
+.riga-progresso:last-child {
+    border-bottom: none;
+}
+
+.barra-contenitore {
+    flex: 1;
+    height: 10px;
+    background-color: #232a35;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+}
+
+.barra-riempimento {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background-color: var(--accento-ciano);
+    transition: width 0.35s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Classe applicata da Frontend.js quando 0 < perc < 100 */
+.barra-riempimento.in-corso {
+    background-color: var(--accento-ciano);
+    box-shadow: 0 0 10px var(--glow-ciano);
+}
+
+/* Classe applicata da Frontend.js quando perc === 100 */
+.barra-riempimento.completata {
+    background-color: var(--accento-verde);
+    box-shadow: 0 0 10px var(--glow-verde);
+}
+
+.testo-percentuale {
+    min-width: 46px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--testo-secondario);
+}
+
+/* =========================================
+   COLONNA 3: OPERAZIONI E PULSANTE
+   ========================================= */
+.col-operazioni {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.85rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--bordo-sottile);
+}
+
+#bottone-avvia {
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #091318;
+    background-color: var(--accento-ciano);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 14px var(--glow-ciano);
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+#bottone-avvia:hover:not(:disabled) {
+    background-color: var(--accento-ciano-hover);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.4);
+}
+
+#bottone-avvia:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#bottone-avvia:disabled {
+    background-color: #262e3a;
+    color: #636e7b;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.info-stato {
+    font-size: 0.85rem;
+    color: var(--testo-secondario);
+    line-height: 1.4;
+}
+
+/* =========================================
+   BANNER ERRORE
+   ========================================= */
+.errore-banner {
+    width: 100%;
+    max-width: 920px;
+    margin-top: 1rem;
+    padding: 0.9rem 1.25rem;
+    background-color: var(--bg-errore);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 8px;
+    color: #fca5a5;
+    font-size: 0.9rem;
+}
+
+.errore-banner[hidden] {
+    display: none;
+}
+
+/* =========================================
+   RESPONSIVE (Schermi piccoli)
+   ========================================= */
+@media (max-width: 700px) {
+    .intestazione-colonne {
+        display: none;
+    }
+
+    .corpo-scheda {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding-top: 1rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .col-operazioni {
+        border-left: none;
+        border-top: 1px solid var(--bordo-sottile);
+        padding-left: 0;
+        padding-top: 1.25rem;
+        margin-top: 0.5rem;
+    }
+}
