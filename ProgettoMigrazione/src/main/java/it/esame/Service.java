@@ -87,19 +87,6 @@ public class Service {
         }
     }
 
-    public void migrazioneInterrotta(){
-        try {
-            for(String tabella : ORDINE_TABELLE) {
-                if(stato.tabellaCaricati(tabella)!=stato.tabellaTotale(tabella) 
-                    && stato.tabellaCaricati(tabella)!=-1) {
-                migrazione(stato.tabellaCaricati(tabella), tabella);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
     private void migrazione(int offset, String tabella){
         try {
             while (offset < stato.tabellaTotale(tabella)) { 
