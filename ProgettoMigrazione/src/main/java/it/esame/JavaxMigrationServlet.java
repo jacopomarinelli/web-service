@@ -40,7 +40,9 @@ public class JavaxMigrationServlet extends HttpServlet {
             risultato = service.gestioneGET(tipo);
             resp.getWriter().write(risultato);
         } catch (Exception e) {
-            resp.getWriter().write("Servlet irraggiungibile");
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            resp.getWriter().write("Errore interno: " + e.getMessage());
         }
     }
 

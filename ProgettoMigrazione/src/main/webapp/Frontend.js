@@ -12,10 +12,34 @@ let timerPolling = null;
 /** COMUNICAZIONE SERVLET */
 
 async function richiediJSON(tipo) {
+
+    console.log("========== RICHIESTA ALLA SERVLET ==========");
+    console.log("Tipo richiesto:", tipo);
+
+    const risposta = await fetch(URL_SERVLET + "?tipo=" + tipo);
+
+    console.log("HTTP Status:", risposta.status);
+
+    if (!risposta.ok) {
+        throw new Error("Errore HTTP " + risposta.status);
+    }
+
+    const dati = await risposta.json();
+
+    console.log("JSON RICEVUTO:", dati);
+
+    console.log("JSON FORMATTATO:");
+    console.log(JSON.stringify(dati, null, 4));
+
+    console.log("============================================");
+
+    return dati;
+}
+/**async function richiediJSON(tipo) {
     const risposta = await fetch(URL_SERVLET + "?tipo=" + tipo);
     if (!risposta.ok) throw new Error("Errore HTTP " + risposta.status);
     return risposta.json();
-}
+}*/
 
 function recuperaJH() {
     return richiediJSON("completo");
@@ -45,10 +69,18 @@ async function avvia() {
 
 // Riceve il JH completo e riallinea tutto lo stato
 function aggiornaDati(handshake) {
+    console.log("HANDSHAKE RICEVUTO:", handshake);
+
     for (const t of TABELLE) {
         TOTALI_TABELLE[t] = handshake[t + "-TOTALI"];
         COMPLETI_TABELLE[t] = handshake[t + "-COMPLETI"];
     }
+
+    console.log(t, {
+            totale: TOTALI_TABELLE[t],
+            completo: COMPLETI_TABELLE[t]
+        });
+
     aggiornaInterfaccia();
 }
 
@@ -85,6 +117,13 @@ function analisiStato() {
 
 function percentuale(numero, tabella) {
     const totale = TOTALI_TABELLE[tabella];
+
+    console.log("Calcolo percentuale:", {
+        tabella,
+        numero,
+        totale
+    });
+
     if (!totale) return 0;
     const valore = (numero / totale) * 100;
     return Math.round(Math.max(0, Math.min(100, valore)));

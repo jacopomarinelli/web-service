@@ -45,7 +45,7 @@ public class Service {
     }
 
     // VARIABILI DELLA CLASSE
-    private String tabellaCorrente;
+    private String tabellaCorrente = ORDINE_TABELLE.get(0);
 
     // COSTRUTTORE
     public Service() throws IOException{
