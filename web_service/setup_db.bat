@@ -66,7 +66,6 @@ echo     Tabelle create.
 echo =============================================
 echo    DATABASE PRONTO
 echo =============================================
-pause
 exit /b 0
 
 :errore
