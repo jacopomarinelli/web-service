@@ -1,11 +1,12 @@
 package it.esame;
 
+import java.io.IOException;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 
 @WebServlet("/migrate")
 public class JakartaMigrationServlet extends HttpServlet {
@@ -34,21 +35,38 @@ public class JakartaMigrationServlet extends HttpServlet {
         return;
         }
         resp.setStatus(HttpServletResponse.SC_OK);
-        String risultato = service.gestioneGET(tipo);
-        resp.getWriter().write(risultato);
+        String risultato;
+        try {
+            risultato = service.gestioneGET(tipo);
+            resp.getWriter().write(risultato);
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            resp.getWriter().write("Errore interno: " + e.getMessage());
+        }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         setCors(resp);
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
+
         String comando = req.getReader().readLine();
-        if (comando.equals("AVVIA")) {
-            service.avviaMigrazione();
-            resp.setStatus(HttpServletResponse.SC_OK);
+
+        if ("AVVIA".equals(comando)) {
+            try{
+                service.avviaMigrazione();
+                resp.setStatus(HttpServletResponse.SC_ACCEPTED);
+                resp.getWriter().write(service.ritornaConferma("Migrazione avviata", true));
+            } catch(Exception e) {
+                resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                resp.getWriter().write(service.ritornaConferma("Impossibile avviare la migrazione", false));
+            }
         } else {
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.getWriter().write(service.ritornaConferma("Comando non riconosciuto", false));
         }
 
     }
-
 }

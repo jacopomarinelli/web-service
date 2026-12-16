@@ -1,4 +1,4 @@
-
+/**update sistema versione 7*/
 const URL_SERVLET = "migrate";
 const INTERVALLO_POLLING = 1000; // ms
 const TABELLE = ["CLIENTI", "FATTURE", "UTENZE", "LETTURE"]; // ordine di migrazione
@@ -51,16 +51,26 @@ function recuperaJHleggero() {
 
 async function avvia() {
     disabilitaBottone();
+    nascondiErrore();
     try {
         const risposta = await fetch(URL_SERVLET, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: "AVVIA"
         });
-        if (!risposta.ok) throw new Error("Errore HTTP " + risposta.status);
+
+        console.log("HTTP STATUS:", risposta.status);
+        const risultato = await risposta.json();
+
+        console.log("RISPOSTA AVVIO SERVLET:", risultato);
+
+        if (!risposta.ok || risultato.ok !== true) throw new Error(risultato.messaggio || "La servlet non ha confermato l'avvio");
+
         avviaPolling();
     } catch (errore) {
+
         console.error("Avvio fallito:", errore);
+        mostraErrore("Avvio migrazione fallito: " + errore.message);
         abilitaBottone(); // la migrazione non è partita, si può riprovare
     }
 }
@@ -68,7 +78,7 @@ async function avvia() {
 /** STATO INTERNO */
 
 // Riceve il JH completo e riallinea tutto lo stato
-function aggiornaDati(handshake) {
+/*function aggiornaDati(handshake) {
     console.log("HANDSHAKE RICEVUTO:", handshake);
 
     for (const t of TABELLE) {
@@ -80,6 +90,18 @@ function aggiornaDati(handshake) {
             totale: TOTALI_TABELLE[t],
             completo: COMPLETI_TABELLE[t]
         });
+
+    aggiornaInterfaccia();
+}*/
+
+function aggiornaDati(handshake) {
+    console.log("HANDSHAKE RICEVUTO:", handshake);
+
+    for (const t of TABELLE) {
+        TOTALI_TABELLE[t] = handshake[t + "-TOTALI"];
+        COMPLETI_TABELLE[t] = handshake[t + "-CARICATI"] ?? handshake[t + "-CARICATE"] ?? 0;
+        console.log(t, { totale: TOTALI_TABELLE[t], completo: COMPLETI_TABELLE[t] });
+    }
 
     aggiornaInterfaccia();
 }
@@ -209,6 +231,25 @@ async function inizializza() {
     const stato = analisiStato();
     decisione(stato);
     if (stato === 200) avviaPolling(); // pagina ricaricata a migrazione in corso
+}
+/**ERRORI */
+
+function mostraErrore(messaggio) {
+    const elemento = document.getElementById("errore-migrazione");
+
+    if (elemento) {
+        elemento.textContent = messaggio;
+        elemento.style.display = "block";
+    }
+}
+
+function nascondiErrore() {
+    const elemento = document.getElementById("errore-migrazione");
+
+    if (elemento) {
+        elemento.textContent = "";
+        elemento.style.display = "none";
+    }
 }
 
 window.addEventListener("DOMContentLoaded", inizializza);

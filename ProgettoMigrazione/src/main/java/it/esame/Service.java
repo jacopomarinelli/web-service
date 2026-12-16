@@ -11,6 +11,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import com.google.gson.JsonObject;
+
 import okhttp3.OkHttpClient;
 
 public class Service {
@@ -136,5 +138,12 @@ public class Service {
                 return null;
         }
 
+    }
+
+    public String ritornaConferma(String messaggio, boolean valore){
+        JsonObject json = new JsonObject();
+            json.addProperty("ok", valore);
+            json.addProperty("messaggio", messaggio);
+        return json.toString();
     }
 }
