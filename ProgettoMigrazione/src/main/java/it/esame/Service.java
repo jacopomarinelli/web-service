@@ -46,6 +46,11 @@ public class Service {
         DJANGO_ENDPOINTS.put("CONTEGGIO", "/conteggi/");
     }
 
+    // MESSAGGI DI ERRORE GENERICI (mostrati all'utente dal frontend)
+    public static final String ERRORE_LOCALE = "Errore nella comunicazione con il server locale";
+    public static final String ERRORE_REMOTO = "Errore di connessione con il server remoto";
+    public static final String ERRORE_SERVLET = "Servlet fuori servizio";
+
     // VARIABILI DELLA CLASSE
     private String tabellaCorrente = ORDINE_TABELLE.get(0);
 
@@ -68,39 +73,77 @@ public class Service {
 
     // METODI MIGRATORI
     public void avviaMigrazione() {
-    executor.submit(() -> {
-        try {
-            eseguiMigrazione();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    });
-}
+        // l'errore precedente va cancellato subito (prima della risposta alla POST),
+        // altrimenti il primo polling del frontend leggerebbe ancora il vecchio errore
+        stato.cancellaErrore();
+        executor.submit(() -> {
+            try {
+                eseguiMigrazione();
+            } catch (Exception e) {
+                // qualsiasi imprevisto nel thread di migrazione non deve restare silenzioso
+                segnalaErrore(ERRORE_SERVLET, e);
+            }
+        });
+    }
 
-    public void eseguiMigrazione() throws IOException{
+    public void eseguiMigrazione() {
         for(String tabella : ORDINE_TABELLE) {
             this.tabellaCorrente = tabella;
             int offset = locale.tupleCaricate(tabella);
             if (offset < 0) {
-            throw new IOException("Impossibile recuperare il numero di tuple: " + tabella);
+                // Django non raggiungibile (o risposta non valida): impossibile proseguire
+                segnalaErrore(ERRORE_LOCALE, null);
+                return;
             }
             stato.aggiornaStato(tabella, offset);
-            migrazione(offset, tabella);
+            if (!migrazione(offset, tabella)) {
+                return; // errore già segnalato: si ferma tutta la migrazione
+            }
         }
     }
 
-    private void migrazione(int offset, String tabella){
-        try {
-            while (offset < stato.tabellaTotale(tabella)) { 
-                String tuple = remoto.comunicazionePhp(tabella, offset, batchSize);
-                boolean success = locale.comunicazioneDjango(tabella, tuple);
-                if(success) {
-                    offset = locale.tupleCaricate(tabella);
-                    stato.aggiornaStato(tabella, offset);
-                }
+    // ritorna true se la tabella è stata migrata, false se si è verificato un errore bloccante
+    private boolean migrazione(int offset, String tabella){
+        while (offset < stato.tabellaTotale(tabella)) {
+            String tuple;
+            try {
+                tuple = remoto.comunicazionePhp(tabella, offset, batchSize);
+            } catch (IOException e) {
+                segnalaErrore(ERRORE_REMOTO, e);
+                return false;
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+
+            boolean success;
+            try {
+                success = locale.comunicazioneDjango(tabella, tuple);
+            } catch (IOException e) {
+                segnalaErrore(ERRORE_LOCALE, e);
+                return false;
+            }
+            if (!success) {
+                // Django ha risposto con errore: senza questo controllo il ciclo
+                // ripeterebbe all'infinito la stessa richiesta
+                segnalaErrore(ERRORE_LOCALE, null);
+                return false;
+            }
+
+            int caricate = locale.tupleCaricate(tabella);
+            if (caricate < 0) {
+                segnalaErrore(ERRORE_LOCALE, null);
+                return false;
+            }
+            offset = caricate;
+            stato.aggiornaStato(tabella, offset);
+        }
+        return true;
+    }
+
+    // Salva il messaggio generico nello stato (finisce nel JSON) e logga il dettaglio tecnico
+    private void segnalaErrore(String messaggio, Exception causa) {
+        stato.setErrore(messaggio);
+        System.err.println("[Migrazione] " + messaggio + " (tabella: " + tabellaCorrente + ")");
+        if (causa != null) {
+            causa.printStackTrace();
         }
     }
 

@@ -220,13 +220,6 @@ body {
     box-shadow: none;
     cursor: not-allowed;
 }
-
-.info-stato {
-    font-size: 0.85rem;
-    color: var(--testo-secondario);
-    line-height: 1.4;
-}
-
 /* =========================================
    BANNER ERRORE
    ========================================= */
@@ -244,6 +237,27 @@ body {
 
 .errore-banner[hidden] {
     display: none;
+}
+
+/* Titolo principale dell'errore */
+#titolo-errore {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Titoli delle sezioni */
+.sezione-errore h5 {
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+/* Singoli problemi e soluzioni */
+.sezione-errore p {
+    font-size: 0.8rem;
+    margin: 5px 0;
+    padding-left: 15px;
 }
 
 /* =========================================
@@ -268,4 +282,6 @@ body {
         padding-top: 1.25rem;
         margin-top: 0.5rem;
     }
+
+
 }

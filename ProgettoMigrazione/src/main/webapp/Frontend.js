@@ -1,10 +1,29 @@
-/**update sistema versione 7*/
+/**update sistema versione 9.7*/
 const URL_SERVLET = "migrate";
 const INTERVALLO_POLLING = 1000; // ms
+const INTERVALLO_RIPROVA = 3000; // ms, tentativi di connessione alla servlet all'avvio
+const ERRORE_SERVLET = "Servlet fuori servizio";
 const TABELLE = ["CLIENTI", "FATTURE", "UTENZE", "LETTURE"]; // ordine di migrazione
 
 const TOTALI_TABELLE = { CLIENTI: 0, FATTURE: 0, UTENZE: 0, LETTURE: 0 };
 const COMPLETI_TABELLE = { CLIENTI: 0, FATTURE: 0, UTENZE: 0, LETTURE: 0 };
+
+const PROBLEMI = [
+    "Il componente Django sul tuo computer ha smesso di funzionare correttamente.", /**P0 */
+    "Il componente Java sul tuo computer ha smesso di funzionare correttamente.", /**P1 */
+    "La relativa scheda di comando è stata chiusa.", /**P2 */
+    "Un processo di sistema si è chiuso bruscamente.", /**P3 */
+    "La connessione con Altervista è caduta.", /**P4 */
+    "I server Altervista sono temporaneamente fuori uso.", /**P5 */
+    "Si è verificato un problema generico.",/**P6 */
+    "Potresti aver aperto il programma senza connessione ad internet." /**7 */
+];
+
+const SOLUZIONI = [
+    "Controlla e ristabilisci la tua connessione a Internet.",
+    "Riavvia l'applicazione manualmente, il refresh della pagina non funzionerà.",
+    "Riprova più tardi."
+];
 
 let bottone = null;
 let timerPolling = null;
@@ -52,27 +71,37 @@ function recuperaJHleggero() {
 async function avvia() {
     disabilitaBottone();
     nascondiErrore();
+    let risposta;
     try {
-        const risposta = await fetch(URL_SERVLET, {
+        risposta = await fetch(URL_SERVLET, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: "AVVIA"
         });
-
-        console.log("HTTP STATUS:", risposta.status);
-        const risultato = await risposta.json();
-
-        console.log("RISPOSTA AVVIO SERVLET:", risultato);
-
-        if (!risposta.ok || risultato.ok !== true) throw new Error(risultato.messaggio || "La servlet non ha confermato l'avvio");
-
-        avviaPolling();
     } catch (errore) {
-
+        // fetch fallisce solo se la servlet non e raggiungibile
         console.error("Avvio fallito:", errore);
-        mostraErrore("Avvio migrazione fallito: " + errore.message);
-        abilitaBottone(); // la migrazione non è partita, si può riprovare
+        gestisciErrore(ERRORE_SERVLET);
+        abilitaBottone();
+        return;
     }
+
+    console.log("HTTP STATUS:", risposta.status);
+    let risultato = null;
+    try {
+        risultato = await risposta.json();
+    } catch (errore) {
+        console.error("Risposta di avvio non in formato JSON:", errore);
+    }
+    console.log("RISPOSTA AVVIO SERVLET:", risultato);
+
+    if (!risposta.ok || !risultato || risultato.ok !== true) {
+        gestisciErrore((risultato && risultato.messaggio) || ERRORE_SERVLET);
+        abilitaBottone(); // la migrazione non è partita, si può riprovare
+        return;
+    }
+
+    avviaPolling();
 }
 
 /** STATO INTERNO */
@@ -195,16 +224,29 @@ function fermaPolling() {
 }
 
 async function ciclo() {
+    let dati = null; // ultima risposta valida della servlet (null = servlet non raggiungibile)
     try {
-        applicaLeggero(await recuperaJHleggero());
+        dati = await recuperaJHleggero();
+        applicaLeggero(dati);
     } catch (errore) {
         // stato possibilmente inconsistente: si torna al JH completo (caso 2)
         try {
-            aggiornaDati(await recuperaJH());
+            dati = await recuperaJH();
+            aggiornaDati(dati);
         } catch (errore2) {
             console.error("Servlet non raggiungibile:", errore2);
+            dati = null;
+            gestisciErrore(ERRORE_SERVLET); // si continua a riprovare: se torna su, l'errore sparisce
         }
     }
+
+    if (dati && dati.errore) {
+        // la servlet ha fermato la migrazione: niente nuovo giro, l'utente può riprovare
+        gestisciErrore(dati.errore);
+        abilitaBottone();
+        return;
+    }
+    if (dati) nascondiErrore();
 
     if (analisiStato() === 300) {
         decisione(300);
@@ -220,13 +262,28 @@ async function inizializza() {
     bottone = document.getElementById("bottone-avvia");
     if (bottone) bottone.addEventListener("click", avvia);
     disabilitaBottone(); // bloccato finché non si conosce lo stato
+    await caricaStatoIniziale();
+}
 
+async function caricaStatoIniziale() {
+    let dati;
     try {
-        aggiornaDati(await recuperaJH());
+        dati = await recuperaJH();
     } catch (errore) {
         console.error("Impossibile recuperare lo stato iniziale:", errore);
+        gestisciErrore(ERRORE_SERVLET);
+        timerPolling = setTimeout(caricaStatoIniziale, INTERVALLO_RIPROVA); // riprova finché la servlet non risponde
         return;
     }
+    aggiornaDati(dati);
+
+    if (dati.errore) {
+        // pagina ricaricata dopo una migrazione fermata da un errore
+        gestisciErrore(dati.errore);
+        abilitaBottone();
+        return;
+    }
+    nascondiErrore();
 
     const stato = analisiStato();
     decisione(stato);
@@ -234,22 +291,87 @@ async function inizializza() {
 }
 /**ERRORI */
 
-function mostraErrore(messaggio) {
-    const elemento = document.getElementById("errore-migrazione");
 
-    if (elemento) {
-        elemento.textContent = messaggio;
-        elemento.style.display = "block";
+function mostraErrore(errore, problemi, soluzioni) {
+    const elementoErrore = document.getElementById("box-errore");
+    const elementoTitolo = document.getElementById("titolo-errore");
+    const elementoProblema = document.getElementById("problemi-errore");
+    const elementoSoluzione = document.getElementById("consigli-errore");
+
+    if (elementoErrore && elementoTitolo && elementoProblema && elementoSoluzione) {
+
+        elementoTitolo.textContent = errore;
+
+        elementoProblema.innerHTML = "";
+        problemi.forEach(problema => {
+            const elemento = document.createElement("p");
+            elemento.textContent = "• " + problema;
+            elementoProblema.appendChild(elemento);
+        });
+
+        elementoSoluzione.innerHTML = "";
+        soluzioni.forEach(soluzione => {
+            const elemento = document.createElement("p");
+            elemento.textContent = "• " + soluzione;
+            elementoSoluzione.appendChild(elemento);
+        });
+
+        elementoErrore.hidden = false;
     }
 }
+
+
 
 function nascondiErrore() {
-    const elemento = document.getElementById("errore-migrazione");
-
-    if (elemento) {
-        elemento.textContent = "";
-        elemento.style.display = "none";
+    const elementoErrore = document.getElementById("box-errore");
+    const elementoTitolo = document.getElementById("titolo-errore");
+    const elementoProblema = document.getElementById("problemi-errore");
+    const elementoSoluzione = document.getElementById("consigli-errore");
+    if (elementoErrore) {
+        elementoErrore.hidden = true;
     }
+    if (elementoTitolo) elementoTitolo.textContent = "";
+    if (elementoProblema) elementoProblema.innerHTML = "";
+    if (elementoSoluzione) elementoSoluzione.innerHTML = "";
 }
+
+
+
+function gestisciErrore(codiceErrore) {
+
+    let problemi = [];
+    let soluzioni = [];
+
+    switch (codiceErrore) {
+
+        case ERRORE_SERVLET:
+            problemi = [PROBLEMI[1], PROBLEMI[2], PROBLEMI[3], PROBLEMI[7]];
+            soluzioni = [SOLUZIONI[0], SOLUZIONI[1]];
+            break;
+
+        case "Errore nella comunicazione con il server locale":
+            problemi = [PROBLEMI[0], PROBLEMI[2], PROBLEMI[3]];
+            soluzioni = [SOLUZIONI[1]];
+            break;
+
+        case "Errore di connessione con il server remoto":
+            problemi = [PROBLEMI[4], PROBLEMI[5]];
+            soluzioni = [SOLUZIONI[0], SOLUZIONI[2]];
+            break;
+
+        case "Impossibile avviare la migrazione":
+            problemi = [PROBLEMI[0], PROBLEMI[1], PROBLEMI[2], PROBLEMI[3]];
+            soluzioni = [SOLUZIONI[1]];
+            break;
+
+        default:
+            problemi = [PROBLEMI[6]];
+            soluzioni = [SOLUZIONI[0], SOLUZIONI[1]];
+            break;
+    }
+
+    mostraErrore(codiceErrore, problemi, soluzioni);
+}
+
 
 window.addEventListener("DOMContentLoaded", inizializza);
