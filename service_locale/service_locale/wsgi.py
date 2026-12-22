@@ -1,5 +1,5 @@
 """
-WSGI config for web_service project.
+WSGI config for service_locale project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'web_service.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'service_locale.settings')
 
 application = get_wsgi_application()
