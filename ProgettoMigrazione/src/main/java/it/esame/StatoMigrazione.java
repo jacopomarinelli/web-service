@@ -22,6 +22,10 @@ public class StatoMigrazione {
     private boolean utenzeCompletato;
     private boolean lettureCompletato;
 
+    // errore generico da mostrare all'utente (null = nessun errore)
+    // volatile: scritto dal thread di migrazione, letto dal thread della servlet
+    private volatile String errore = null;
+
     public StatoMigrazione(int[]totali){
 
         settaTotali(totali);
@@ -41,6 +45,18 @@ public class StatoMigrazione {
     }
 
     
+
+    public String getErrore() {
+        return errore;
+    }
+
+    public void setErrore(String errore) {
+        this.errore = errore;
+    }
+
+    public void cancellaErrore() {
+        this.errore = null;
+    }
 
     public boolean isClientiCompletato() {
         return clientiCompletato;
@@ -153,6 +169,8 @@ public class StatoMigrazione {
         
         json.addProperty("LETTURE-CARICATE", lettureCaricate);
         json.addProperty("LETTURE-TOTALI", lettureTotali);
+
+        json.addProperty("errore", errore);
         
         return json;
     }
@@ -163,6 +181,7 @@ public class StatoMigrazione {
         JsonObject json = new JsonObject();
         json.addProperty("tipo", "leggero");
         json.addProperty("tabella", valore);
+        json.addProperty("errore", errore);
         switch(valore){
             case "CLIENTI":
                 json.addProperty("tuple", clientiCaricati);

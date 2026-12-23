@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Server Migration Service</title>
-    <link rel="stylesheet" href="stile2.css">
+    <link rel="stylesheet" href="stile.css">
     <script src="Frontend.js" defer></script>
 </head>
 <body>
@@ -62,11 +62,22 @@
                 <button id="bottone-avvia" type="button" disabled>
                     Trasferisci
                 </button>
-                <p id="stato-generale" class="info-stato">In attesa di avvio</p>
             </div>
         </section>
     </main>
 
-    <div id="box-errore" class="errore-banner" hidden></div>
+    <div id="box-errore" class="errore-banner" hidden>
+        <div id="titolo-errore"></div>
+
+        <div class="sezione-errore">
+            <h5>Possibili cause:</h5>
+            <div id="problemi-errore"></div>
+        </div>
+
+        <div class="sezione-errore">
+            <h5>Possibili soluzioni:</h5>
+            <div id="consigli-errore"></div>
+        </div>
+    </div>
 </body>
 </html>
